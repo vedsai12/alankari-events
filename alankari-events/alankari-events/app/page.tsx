@@ -187,7 +187,7 @@ export default function Home() {
     </header>
     <AnimatePresence>{menuOpen && <motion.div className="mobile-menu" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}><button className="menu-close" onClick={closeMenu} aria-label="Close menu"><X /></button><span className="eyebrow">ALANKARI EVENTS</span>{[['Our approach','#about'],['What we do','#services'],['Selected work','#work'],['FAQs','#faq'],['Contact','#contact']].map(([t,h]) => <a key={h} href={h} onClick={closeMenu}>{t}<ArrowUpRight /></a>)}</motion.div>}</AnimatePresence>
 
-    <section className="hero" id="home" ref={heroRef}>
+    <section className="hero" id="home" ref={heroRef}><div className="hero-photo" aria-hidden="true"><Image src={gallery[22].src} alt="" fill unoptimized priority sizes="100vw" /></div>
       <div className="hero-grid" aria-hidden="true"><span /><span /><span /><span /><span /><span /></div>
       <motion.div className="hero-copy" style={{ y: heroY }}>
         <div className="eyebrow hero-eyebrow"><span className="eyebrow-line" /> MOMENTS, MADE MEANINGFUL <span className="eyebrow-index">EST. IN EVERY DETAIL</span></div>
@@ -208,7 +208,7 @@ export default function Home() {
     <section className="services section-pad" id="services">
       <div className="section-kicker"><span>02 — WHAT WE DO</span><span>ONE TEAM. EVERY DETAIL.</span></div>
       <div className="services-heading"><Reveal><h2>Every occasion<br /><em>has its own rhythm.</em></h2></Reveal><Reveal delay={.12}><p>From the intimate to the extraordinary, we create a clear vision and bring every moving part together.</p></Reveal></div>
-      <div className="service-list">{services.map((s, i) => <Reveal key={s.n} delay={i * .06}><button type="button" onClick={() => openService(i)} data-cursor="DISCOVER" className="service-row"><span className="service-no">{s.n}</span><h3>{s.title}</h3><p>{s.copy}</p><span className="service-arrow"><ArrowUpRight /></span></button></Reveal>)}</div>
+      <div className="service-list">{services.map((s, i) => <Reveal key={s.n} delay={i * .06}><button type="button" onClick={() => openService(i)} data-cursor="DISCOVER" className="service-row"><span className="service-no">{s.n}</span><span className="service-thumb"><Image src={gallery[i===0?7:i===1?18:i===2?21:22].src} alt="" fill unoptimized sizes="180px" /></span><h3>{s.title}</h3><p>{s.copy}</p><span className="service-arrow"><ArrowUpRight /></span></button></Reveal>)}</div>
       <div className="service-foot"><span>THE RIGHT PEOPLE, THE RIGHT DETAILS, THE RIGHT MOMENT.</span><span>ALANKARI / SERVICES</span></div>
     </section>
 
