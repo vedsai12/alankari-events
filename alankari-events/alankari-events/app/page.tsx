@@ -7,6 +7,7 @@ import gsap from 'gsap';
 import { ArrowDown, ArrowRight, ArrowUpRight, Menu, X, Plus, Minus, MoveUpRight } from 'lucide-react';
 
 const palette = ['#C62C2C', '#ED2938', '#FF8C01', '#333333', '#000000'];
+const CONTACT = { name: 'Sai Teja', phone: '+91 8328312720', whatsapp: '918328312720', email: 'SAITEJA200000000@GMAIL.COM', address: 'Gajanana Vyayamshala, Hari Bowli Road, Hyderabad 500065, Telangana, India' };
 const gallery = [
   { src: '/images/01-traditional-flower-stage.jpg', title: 'A celebration in bloom', type: 'Wedding & tradition', number: '01' },
   { src: '/images/05-golden-wedding-stage.jpg', title: 'The golden hour', type: 'Wedding stage', number: '02' },
@@ -75,7 +76,7 @@ export default function Home() {
 
   const submitEnquiry = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const number = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER?.replace(/\D/g, '');
+    const number = CONTACT.whatsapp;
     if (!number) { setFormSent(true); return; }
     const message = `Hello ALANKARI EVENTS, I'd like to enquire about an event.\nName: ${form.name}\nPhone: ${form.phone}\nEvent: ${form.event}\nDate: ${form.date || 'Not fixed'}\nGuests: ${form.guests || 'Not sure'}\nLocation: ${form.location}\nDetails: ${form.notes}`;
     window.open(`https://wa.me/${number}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
@@ -127,7 +128,7 @@ export default function Home() {
       <span className={musicOn ? 'music-bars is-playing' : 'music-bars'}><i /><i /><i /><i /></span>
       {musicOn ? 'SOUND ON' : 'SOUND OFF'}
     </button>
-    <div className="topline"><span>EVENT DESIGN · PLANNING · PRODUCTION</span><span>HYDERABAD · INDIA</span></div>
+    <div className="topline"><span>EVENT DESIGN · PLANNING · PRODUCTION</span><span>HYDERABAD · INDIA / DESTINATION ENQUIRIES WELCOME</span></div>
     <header className="nav-wrap">
       <a className="wordmark" href="#home" aria-label="Alankari Events home"><span className="wordmark-symbol">A<span>.</span></span><span>ALANKARI <i>EVENTS</i></span></a>
       <nav className="desktop-nav"><a href="#about">Our approach</a><a href="#services">What we do</a><a href="#work">Selected work</a><a href="#contact">Contact</a></nav>
@@ -193,7 +194,7 @@ export default function Home() {
         <label>Event location<input value={form.location} onChange={e => setForm({ ...form, location: e.target.value })} placeholder="City / venue (if decided)" /></label>
         <label>Tell us a little more<textarea rows={3} value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} placeholder="Your ideas, plans, or anything we should know..." /></label>
         <button type="submit" className="submit-button">SEND AN ENQUIRY <ArrowUpRight size={17} /></button>
-        {formSent && <p className="form-feedback">Thank you. Your enquiry is ready. The team contact number will be connected here before launch.</p>}
+        {formSent && <p className="form-feedback">Thank you. Thank you. WhatsApp is opening so you can send your enquiry to our team.</p>}
         <p className="form-note">Your details will only be used to respond to this enquiry.</p>
       </form></Reveal></div>
     </section>
@@ -201,18 +202,18 @@ export default function Home() {
     <section className="contact-details section-pad" aria-label="Contact information">
       <div className="section-kicker"><span>07 — FIND US / REACH US</span><span>WE WOULD LOVE TO HEAR FROM YOU</span></div>
       <div className="contact-details-grid">
-        <div><span className="eyebrow">ALANKARI EVENTS</span><h2>Every great celebration<br /><em>starts with a conversation.</em></h2></div>
+        <div><span className="eyebrow">ALANKARI EVENTS · CONTACT</span><h2>Every great celebration<br /><em>starts with a conversation.</em></h2><p className="contact-owner">Your event contact: {CONTACT.name}</p></div>
         <div className="contact-detail-list">
-          <a href="#contact"><span>ENQUIRIES</span><strong>Use the event enquiry form</strong><ArrowUpRight /></a>
-          <div><span>LOCATION</span><strong>Hyderabad, Telangana, India</strong></div>
-          <div><span>PHONE / WHATSAPP</span><strong>{process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || 'Contact number to be added'}</strong></div>
-          <div><span>EMAIL</span><strong>{process.env.NEXT_PUBLIC_CONTACT_EMAIL || 'Email address to be added'}</strong></div>
+          <a href={"https://wa.me/" + CONTACT.whatsapp} target="_blank" rel="noreferrer"><span>WHATSAPP</span><strong>{CONTACT.phone}</strong><ArrowUpRight /></a>
+          <a href={"tel:" + CONTACT.phone.replace(/\s/g, "")}><span>CALL</span><strong>{CONTACT.phone}</strong><ArrowUpRight /></a>
+          <a href={"mailto:" + CONTACT.email}><span>EMAIL</span><strong>{CONTACT.email}</strong><ArrowUpRight /></a>
+          <a href="https://www.google.com/maps/search/?api=1&query=Gajanana+Vyamshala+Hari+Bowli+Road+Hyderabad+500065" target="_blank" rel="noreferrer"><span>OFFICE</span><strong>{CONTACT.address}</strong><ArrowUpRight /></a>
         </div>
       </div>
     </section>
     <footer className="footer">
       <div className="footer-top"><a className="wordmark footer-mark" href="#home"><span className="wordmark-symbol">A<span>.</span></span><span>ALANKARI <i>EVENTS</i></span></a><span>MADE WITH INTENTION. REMEMBERED FOREVER.</span><a href="#home" className="back-top">BACK TO TOP <ArrowUpRight size={15} /></a></div>
-      <div className="footer-bottom"><span>© {new Date().getFullYear()} ALANKARI EVENTS</span><span>HYDERABAD · INDIA</span><span>EVENT DESIGN / PLANNING / PRODUCTION</span></div>
+      <div className="footer-bottom"><span>© {new Date().getFullYear()} ALANKARI EVENTS</span><span>HYDERABAD · INDIA</span><span>DESTINATION EVENT ENQUIRIES WELCOME</span></div>
     </footer>
   </main>;
 }
