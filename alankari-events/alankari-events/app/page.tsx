@@ -142,11 +142,7 @@ export default function Home() {
     ];
     setActiveExperience({ title: service.title, copy: service.copy, eyebrow: 'ALANKARI / EXPERIENCE ' + service.n, images: imageSets[index], details: details[index] });
   };
-  const openGallery = (index: number) => {
-    setLightboxIndex(index);
-    const item = filteredGallery[index];
-    setActiveExperience({ title: item.title, copy: 'A closer look at the atmosphere, thoughtful details and visual direction behind this celebration.', eyebrow: item.type.toUpperCase() + ' / ' + item.number, images: [item.src, ...gallery.filter((_, n) => n !== index).slice(0, 2).map(x => x.src)], details: ['Considered visual direction','A cohesive atmosphere from arrival to the final moment','Designed around the people and story being celebrated'] });
-  };
+  const openGallery = (index: number) => setLightboxIndex(index);
   useEffect(() => {
     if (!activeExperience) return;
     const previous = document.body.style.overflow;
