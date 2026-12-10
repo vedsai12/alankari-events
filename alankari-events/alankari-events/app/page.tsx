@@ -9,12 +9,38 @@ import { ArrowDown, ArrowRight, ArrowUpRight, Menu, X, Plus, Minus, MoveUpRight 
 const palette = ['#C62C2C', '#ED2938', '#FF8C01', '#333333', '#000000'];
 const CONTACT = { name: 'Sai Teja', phone: '+91 8328312720', whatsapp: '918328312720', email: 'SAITEJA200000000@GMAIL.COM', address: 'Gajanana Vyayamshala, Hari Bowli Road, Hyderabad 500065, Telangana, India' };
 const gallery = [
-  { src: '/images/01-traditional-flower-stage.jpg', title: 'A celebration in bloom', type: 'Wedding & tradition', number: '01' },
-  { src: '/images/05-golden-wedding-stage.jpg', title: 'The golden hour', type: 'Wedding stage', number: '02' },
-  { src: '/images/10-modern-floral-stage.jpg', title: 'Modern romance', type: 'Contemporary celebration', number: '03' },
-  { src: '/images/04-green-flower-seating.jpg', title: 'A softer kind of statement', type: 'Floral experience', number: '04' },
-  { src: '/images/06-ganesha-puja-setup.jpg', title: 'Rooted in ritual', type: 'Traditional ceremony', number: '05' },
-  { src: '/images/07-white-wedding-stage.jpg', title: 'An elegant beginning', type: 'Wedding celebration', number: '06' },
+  { src: 'https://images.pexels.com/photos/30215316/pexels-photo-30215316.jpeg?auto=compress&cs=tinysrgb&w=1800', title: 'A floral stage for a celebration', type: 'Weddings', number: '01', credit: 'Pexels' },
+  { src: 'https://images.pexels.com/photos/14395559/pexels-photo-14395559.jpeg?auto=compress&cs=tinysrgb&w=1800', title: 'Golden columns and marigold colour', type: 'Weddings', number: '02', credit: 'Pexels' },
+  { src: 'https://images.pexels.com/photos/40347752/pexels-photo-40347752.jpeg?auto=compress&cs=tinysrgb&w=1800', title: 'Traditional Indian wedding details', type: 'Weddings', number: '03', credit: 'Pexels' },
+  { src: 'https://images.pexels.com/photos/33786314/pexels-photo-33786314.jpeg?auto=compress&cs=tinysrgb&w=1800', title: 'A joyful haldi celebration', type: 'Haldi', number: '04', credit: 'Pexels' },
+  { src: 'https://images.pexels.com/photos/38721881/pexels-photo-38721881.jpeg?auto=compress&cs=tinysrgb&w=1800', title: 'A ceremony in full bloom', type: 'Weddings', number: '05', credit: 'Pexels' },
+  { src: 'https://images.pexels.com/photos/35872894/pexels-photo-35872894.jpeg?auto=compress&cs=tinysrgb&w=1800', title: 'A timeless wedding ritual', type: 'Weddings', number: '06', credit: 'Pexels' },
+  { src: 'https://images.pexels.com/photos/35872915/pexels-photo-35872915.jpeg?auto=compress&cs=tinysrgb&w=1800', title: 'A colourful celebration', type: 'Weddings', number: '07', credit: 'Pexels' },
+  { src: 'https://images.pexels.com/photos/39797465/pexels-photo-39797465.jpeg?auto=compress&cs=tinysrgb&w=1800', title: 'An outdoor mandap', type: 'Weddings', number: '08', credit: 'Pexels' },
+  { src: 'https://images.pexels.com/photos/35508972/pexels-photo-35508972.jpeg?auto=compress&cs=tinysrgb&w=1800', title: 'Marigold moments', type: 'Haldi', number: '09', credit: 'Pexels' },
+  { src: 'https://images.pexels.com/photos/24334945/pexels-photo-24334945.jpeg?auto=compress&cs=tinysrgb&w=1800', title: 'A day to remember', type: 'Weddings', number: '10', credit: 'Pexels' },
+  { src: 'https://images.pexels.com/photos/30482895/pexels-photo-30482895.jpeg?auto=compress&cs=tinysrgb&w=1800', title: 'An intimate wedding portrait', type: 'Weddings', number: '11', credit: 'Pexels' },
+  { src: 'https://images.pexels.com/photos/36669332/pexels-photo-36669332.jpeg?auto=compress&cs=tinysrgb&w=1800', title: 'Greenery and floral styling', type: 'Weddings', number: '12', credit: 'Pexels' },
+  { src: 'https://images.pexels.com/photos/29967503/pexels-photo-29967503.jpeg?auto=compress&cs=tinysrgb&w=1800', title: 'An ornate wedding stage', type: 'Weddings', number: '13', credit: 'Pexels' },
+  { src: 'https://images.pexels.com/photos/12432503/pexels-photo-12432503.jpeg?auto=compress&cs=tinysrgb&w=1800', title: 'A classic stage setting', type: 'Weddings', number: '14', credit: 'Pexels' },
+  { src: 'https://images.pexels.com/photos/31002035/pexels-photo-31002035.jpeg?auto=compress&cs=tinysrgb&w=1800', title: 'Traditional haldi details', type: 'Haldi', number: '15', credit: 'Pexels' },
+  { src: 'https://images.pexels.com/photos/35457633/pexels-photo-35457633.jpeg?auto=compress&cs=tinysrgb&w=1800', title: 'A vibrant haldi gathering', type: 'Haldi', number: '16', credit: 'Pexels' },
+  { src: 'https://images.pexels.com/photos/31750735/pexels-photo-31750735.jpeg?auto=compress&cs=tinysrgb&w=1800', title: 'Mehendi celebration', type: 'Mehendi', number: '17', credit: 'Pexels' },
+  { src: 'https://images.pexels.com/photos/12343967/pexels-photo-12343967.jpeg?auto=compress&cs=tinysrgb&w=1800', title: 'Colourful mehendi decor', type: 'Mehendi', number: '18', credit: 'Pexels' },
+  { src: 'https://images.pexels.com/photos/7802435/pexels-photo-7802435.jpeg?auto=compress&cs=tinysrgb&w=1800', title: 'A joyful baby shower', type: 'Social', number: '19', credit: 'Pexels' },
+  { src: 'https://images.pexels.com/photos/35204096/pexels-photo-35204096.jpeg?auto=compress&cs=tinysrgb&w=1800', title: 'A softly styled baby shower', type: 'Social', number: '20', credit: 'Pexels' },
+  { src: 'https://images.pexels.com/photos/31307953/pexels-photo-31307953.jpeg?auto=compress&cs=tinysrgb&w=1800', title: 'An outdoor reception', type: 'Weddings', number: '21', credit: 'Pexels' },
+  { src: 'https://images.pexels.com/photos/17206145/pexels-photo-17206145.jpeg?auto=compress&cs=tinysrgb&w=1800', title: 'Reception room styling', type: 'Weddings', number: '22', credit: 'Pexels' },
+  { src: 'https://images.pexels.com/photos/37302293/pexels-photo-37302293.jpeg?auto=compress&cs=tinysrgb&w=1800', title: 'Floral table settings', type: 'Weddings', number: '23', credit: 'Pexels' },
+  { src: 'https://images.pexels.com/photos/33485972/pexels-photo-33485972.jpeg?auto=compress&cs=tinysrgb&w=1800', title: 'An elegant wedding stage', type: 'Weddings', number: '24', credit: 'Pexels' },
+  { src: 'https://images.pexels.com/photos/31307957/pexels-photo-31307957.jpeg?auto=compress&cs=tinysrgb&w=1800', title: 'Haldi ceremony decor', type: 'Haldi', number: '25', credit: 'Pexels' },
+  { src: 'https://images.pexels.com/photos/27940585/pexels-photo-27940585.jpeg?auto=compress&cs=tinysrgb&w=1800', title: 'Red and gold floral stage', type: 'Weddings', number: '26', credit: 'Pexels' },
+  { src: '/images/01-traditional-flower-stage.jpg', title: 'A celebration in bloom', type: 'Weddings', number: '27', credit: 'ALANKARI collection' },
+  { src: '/images/05-golden-wedding-stage.jpg', title: 'The golden hour', type: 'Weddings', number: '28', credit: 'ALANKARI collection' },
+  { src: '/images/10-modern-floral-stage.jpg', title: 'Modern romance', type: 'Weddings', number: '29', credit: 'ALANKARI collection' },
+  { src: '/images/04-green-flower-seating.jpg', title: 'A softer kind of statement', type: 'Weddings', number: '30', credit: 'ALANKARI collection' },
+  { src: '/images/06-ganesha-puja-setup.jpg', title: 'Rooted in ritual', type: 'Traditional', number: '31', credit: 'ALANKARI collection' },
+  { src: '/images/07-white-wedding-stage.jpg', title: 'An elegant beginning', type: 'Weddings', number: '32', credit: 'ALANKARI collection' }
 ];
 const services = [
   { n: '01', title: 'Weddings', copy: 'From intimate ceremonies to grand celebrations, every detail is shaped around your story.' },
@@ -33,29 +59,13 @@ function Reveal({ children, delay = 0, className = '' }: { children: React.React
   return <motion.div className={className} initial={{ opacity: 0, y: 34 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.16 }} transition={{ duration: .85, delay, ease: [0.22, 1, .36, 1] }}>{children}</motion.div>;
 }
 
-function Cursor() {
-  const dot = useRef<HTMLDivElement>(null);
-  const ring = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (window.matchMedia('(pointer: coarse)').matches) return;
-    let x = 0, y = 0, rx = 0, ry = 0, frame = 0;
-    const move = (e: MouseEvent) => { x = e.clientX; y = e.clientY; if (dot.current) dot.current.style.transform = `translate3d(${x}px, ${y}px, 0)`; };
-    const tick = () => { rx += (x - rx) * .14; ry += (y - ry) * .14; if (ring.current) ring.current.style.transform = `translate3d(${rx}px, ${ry}px, 0)`; frame = requestAnimationFrame(tick); };
-    const enter = (event: Event) => { ring.current?.classList.add('is-hovering'); const target = event.target as HTMLElement; const label = target.closest<HTMLElement>('[data-cursor]')?.dataset.cursor || (target.closest('a,button') ? 'EXPLORE' : ''); if (ring.current) ring.current.dataset.label = label; };
-    const leave = () => { ring.current?.classList.remove('is-hovering'); if (ring.current) ring.current.dataset.label = ''; };
-    const down = () => ring.current?.classList.add('is-pressed');
-    const up = () => ring.current?.classList.remove('is-pressed');
-    window.addEventListener('mousemove', move); window.addEventListener('mousedown', down); window.addEventListener('mouseup', up); frame = requestAnimationFrame(tick);
-    document.addEventListener('mouseover', enter); document.addEventListener('mouseout', leave);
-    return () => { window.removeEventListener('mousemove', move); window.removeEventListener('mousedown', down); window.removeEventListener('mouseup', up); document.removeEventListener('mouseover', enter); document.removeEventListener('mouseout', leave); cancelAnimationFrame(frame); };
-  }, []);
-  return <><div className="cursor-dot" ref={dot} /><div className="cursor-ring" ref={ring} /></>;
-}
 
 export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeExperience, setActiveExperience] = useState<{ title: string; copy: string; eyebrow: string; images: string[]; details: string[] } | null>(null);
   const [musicOn, setMusicOn] = useState(false);
+  const [galleryFilter, setGalleryFilter] = useState('All');
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const audioNodes = useRef<{ ctx: AudioContext; oscillators: OscillatorNode[]; gain: GainNode; timer: number | null } | null>(null);
   const { scrollYProgress: pageProgress } = useScroll();
   const [openFaq, setOpenFaq] = useState<number | null>(0);
@@ -64,18 +74,7 @@ export default function Home() {
   const heroRef = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: heroRef, offset: ['start start', 'end start'] });
   const heroY = useTransform(scrollYProgress, [0, 1], ['0%', '22%']);
-  useEffect(() => {
-    const hero = heroRef.current;
-    if (!hero || window.matchMedia('(pointer: coarse)').matches) return;
-    const moveGlow = (event: MouseEvent) => {
-      const bounds = hero.getBoundingClientRect();
-      const x = `${((event.clientX - bounds.left) / bounds.width) * 100}%`;
-      const y = `${((event.clientY - bounds.top) / bounds.height) * 100}%`;
-      gsap.to(hero, { '--cursor-x': x, '--cursor-y': y, duration: .85, ease: 'power3.out', overwrite: true });
-    };
-    hero.addEventListener('mousemove', moveGlow);
-    return () => hero.removeEventListener('mousemove', moveGlow);
-  }, []);
+
 
   const submitEnquiry = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -125,6 +124,8 @@ export default function Home() {
     }
   }, []);
   const closeMenu = () => setMenuOpen(false);
+  const categories = ['All', ...Array.from(new Set(gallery.map(item => item.type)))];
+  const filteredGallery = gallery.filter(item => galleryFilter === 'All' || item.type === galleryFilter);
   const openService = (index: number) => {
     const service = services[index];
     const imageSets = [
@@ -142,7 +143,8 @@ export default function Home() {
     setActiveExperience({ title: service.title, copy: service.copy, eyebrow: 'ALANKARI / EXPERIENCE ' + service.n, images: imageSets[index], details: details[index] });
   };
   const openGallery = (index: number) => {
-    const item = gallery[index];
+    setLightboxIndex(index);
+    const item = filteredGallery[index];
     setActiveExperience({ title: item.title, copy: 'A closer look at the atmosphere, thoughtful details and visual direction behind this celebration.', eyebrow: item.type.toUpperCase() + ' / ' + item.number, images: [item.src, ...gallery.filter((_, n) => n !== index).slice(0, 2).map(x => x.src)], details: ['Considered visual direction','A cohesive atmosphere from arrival to the final moment','Designed around the people and story being celebrated'] });
   };
   useEffect(() => {
@@ -154,8 +156,14 @@ export default function Home() {
     return () => { document.body.style.overflow = previous; window.removeEventListener('keydown', onKey); };
   }, [activeExperience]);
   return <main>
-    <Cursor />
+
     <AnimatePresence>
+      {lightboxIndex !== null && <motion.div className="gallery-lightbox" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} role="dialog" aria-modal="true" aria-label="Image gallery">
+        <button className="lightbox-close" onClick={()=>setLightboxIndex(null)} aria-label="Close gallery"><X/></button>
+        <button className="lightbox-nav lightbox-prev" onClick={()=>setLightboxIndex((lightboxIndex-1+filteredGallery.length)%filteredGallery.length)} aria-label="Previous image"><ArrowRight/></button>
+        <figure><div className="lightbox-photo"><Image src={filteredGallery[lightboxIndex].src} alt={filteredGallery[lightboxIndex].title} fill unoptimized sizes="90vw" /></div><figcaption><span>{filteredGallery[lightboxIndex].type} / {filteredGallery[lightboxIndex].number}</span><strong>{filteredGallery[lightboxIndex].title}</strong><small>Photography: {filteredGallery[lightboxIndex].credit}</small></figcaption></figure>
+        <button className="lightbox-nav lightbox-next" onClick={()=>setLightboxIndex((lightboxIndex+1)%filteredGallery.length)} aria-label="Next image"><ArrowRight/></button>
+      </motion.div>}
       {activeExperience && <motion.div className="experience-shell" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .45 }}>
         <button className="experience-backdrop" aria-label="Close experience" onClick={() => setActiveExperience(null)} />
         <motion.section className="experience-panel" role="dialog" aria-modal="true" aria-label={activeExperience.title} initial={{ x: '100%', scale: .985 }} animate={{ x: 0, scale: 1 }} exit={{ x: '100%', scale: .985 }} transition={{ duration: .85, ease: [0.22, 1, .36, 1] }}>
@@ -211,7 +219,7 @@ export default function Home() {
     <section className="work section-pad" id="work">
       <div className="section-kicker"><span>03 — A FEW MOMENTS</span><span>SELECTED EVENT STYLING</span></div>
       <div className="work-heading"><Reveal><h2>Made to move you.<br /><em>Made to last.</em></h2></Reveal><Reveal delay={.1}><p>A glimpse into the atmosphere, detail and imagination that shape a celebration.</p></Reveal></div>
-      <div className="gallery-grid">{gallery.map((item, i) => <Reveal key={item.src} delay={(i % 2) * .08} className={`gallery-item gallery-item-${i + 1}`}><button type="button" onClick={() => openGallery(i)} data-cursor="VIEW" className="gallery-image"><Image src={item.src} alt={item.title} fill sizes="(max-width: 760px) 100vw, 50vw" priority={i < 2} /><span className="gallery-overlay"><span>{item.number} / 06</span><ArrowUpRight /></span></button><div className="gallery-caption"><div><span>{item.type}</span><h3>{item.title}</h3></div><span className="gallery-count">{item.number}</span></div></Reveal>)}</div>
+      <div className="gallery-filters" role="group" aria-label="Filter gallery">{categories.map(category => <button key={category} type="button" className={galleryFilter === category ? 'is-active' : ''} onClick={() => setGalleryFilter(category)}>{category}</button>)}</div><div className="gallery-grid">{filteredGallery.map((item, i) => <Reveal key={item.src} delay={(i % 3) * .045} className={`gallery-item gallery-item-${i + 1}`}><button type="button" onClick={() => openGallery(i)} className="gallery-image"><Image src={item.src} alt={item.title} fill unoptimized sizes="(max-width: 760px) 100vw, 33vw" loading="lazy" /><span className="gallery-overlay"><span>{item.number} / 32</span><ArrowUpRight /></span></button><div className="gallery-caption"><div><span>{item.type}</span><h3>{item.title}</h3></div><span className="gallery-count">{item.number}</span></div></Reveal>)}</div>
       <div className="gallery-end"><span>THE BEGINNING OF YOUR STORY COULD BE NEXT.</span><a href="#contact">Create something together <ArrowUpRight size={16} /></a></div>
     </section>
 
