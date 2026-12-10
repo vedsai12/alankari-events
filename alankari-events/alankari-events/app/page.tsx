@@ -103,7 +103,6 @@ export default function Home() {
     const audio = audioRef.current;
     if (!audio) return;
     if (musicOn) {
-      const startVolume = audio.volume;
       const fade = window.setInterval(() => {
         if (!audioRef.current) { window.clearInterval(fade); return; }
         audio.volume = Math.max(0, audio.volume - .06);
