@@ -77,19 +77,28 @@ export default function Home() {
   const { scrollYProgress: pageProgress } = useScroll();
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [formSent, setFormSent] = useState(false);
+  const [formSending, setFormSending] = useState(false);
+  const [formError, setFormError] = useState('');
   const [form, setForm] = useState({ name: '', phone: '', event: 'Wedding', date: '', guests: '', location: '', notes: '' });
   const heroRef = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: heroRef, offset: ['start start', 'end start'] });
   const heroY = useTransform(scrollYProgress, [0, 1], ['0%', '22%']);
 
 
-  const submitEnquiry = (e: React.FormEvent<HTMLFormElement>) => {
+  const submitEnquiry = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const number = CONTACT.whatsapp;
-    if (!number) { setFormSent(true); return; }
-    const message = `Hello ALANKARI EVENTS, I'd like to enquire about an event.\nName: ${form.name}\nPhone: ${form.phone}\nEvent: ${form.event}\nDate: ${form.date || 'Not fixed'}\nGuests: ${form.guests || 'Not sure'}\nLocation: ${form.location}\nDetails: ${form.notes}`;
-    window.open(`https://wa.me/${number}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
-    setFormSent(true);
+    if (formSending) return;
+    setFormSending(true);
+    setFormError('');
+    try {
+      const response = await fetch('/api/enquiry', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(form) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Unable to send your enquiry. Please try again.');
+      setFormSent(true);
+      setForm({ name: '', phone: '', event: 'Wedding', date: '', guests: '', location: '', notes: '' });
+    } catch (error) {
+      setFormError(error instanceof Error ? error.message : 'Something went wrong. Please try again.');
+    } finally { setFormSending(false); }
   };
 
   useEffect(() => {
@@ -308,8 +317,8 @@ export default function Home() {
         <div className="form-two"><label>Event date<input type="date" value={form.date} onChange={e => setForm({ ...form, date: e.target.value })} /></label><label>Approx. guests<input value={form.guests} onChange={e => setForm({ ...form, guests: e.target.value })} placeholder="e.g. 250" /></label></div>
         <label>Event location<input value={form.location} onChange={e => setForm({ ...form, location: e.target.value })} placeholder="City / venue (if decided)" /></label>
         <label>Tell us a little more<textarea rows={3} value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} placeholder="Your ideas, plans, or anything we should know..." /></label>
-        <button type="submit" className="submit-button">SEND AN ENQUIRY <ArrowUpRight size={17} /></button>
-        {formSent && <p className="form-feedback">Thank you. Thank you. WhatsApp is opening so you can send your enquiry to our team.</p>}
+        <button type="submit" className="submit-button" disabled={formSending}>{formSending ? "SENDING ENQUIRY..." : "SEND AN ENQUIRY"} <ArrowUpRight size={17} /></button>
+        {formSent && <p className="form-feedback">Thank you! Your enquiry has been sent to ALANKARI EVENTS. Our team will contact you shortly.</p>}{formError && <p className="form-feedback" role="alert">{formError}</p>}
         <p className="form-note">Your details will only be used to respond to this enquiry.</p>
       </form></Reveal></div>
     </section>
