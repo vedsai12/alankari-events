@@ -128,7 +128,7 @@ export default function Home() {
       <span className={musicOn ? 'music-bars is-playing' : 'music-bars'}><i /><i /><i /><i /></span>
       {musicOn ? 'SOUND ON' : 'SOUND OFF'}
     </button>
-    <div className="topline"><span>EVENT DESIGN · PLANNING · PRODUCTION</span><span>HYDERABAD · INDIA / DESTINATION ENQUIRIES WELCOME</span></div>
+    <div className="topline"><span>EVENT DESIGN · PLANNING · PRODUCTION</span><span>HYDERABAD · INDIA / INTERNATIONAL ENQUIRIES</span></div>
     <header className="nav-wrap">
       <a className="wordmark" href="#home" aria-label="Alankari Events home"><span className="wordmark-symbol">A<span>.</span></span><span>ALANKARI <i>EVENTS</i></span></a>
       <nav className="desktop-nav"><a href="#about">Our approach</a><a href="#services">What we do</a><a href="#work">Selected work</a><a href="#contact">Contact</a></nav>
@@ -213,7 +213,7 @@ export default function Home() {
     </section>
     <footer className="footer">
       <div className="footer-top"><a className="wordmark footer-mark" href="#home"><span className="wordmark-symbol">A<span>.</span></span><span>ALANKARI <i>EVENTS</i></span></a><span>MADE WITH INTENTION. REMEMBERED FOREVER.</span><a href="#home" className="back-top">BACK TO TOP <ArrowUpRight size={15} /></a></div>
-      <div className="footer-bottom"><span>© {new Date().getFullYear()} ALANKARI EVENTS</span><span>HYDERABAD · INDIA</span><span>DESTINATION EVENT ENQUIRIES WELCOME</span></div>
+      <div className="footer-bottom"><span>© {new Date().getFullYear()} ALANKARI EVENTS</span><span>HYDERABAD · INDIA</span><span>EVENT DESIGN / PLANNING / PRODUCTION</span></div>
     </footer>
   </main>;
 }
