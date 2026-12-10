@@ -110,7 +110,7 @@ export default function Home() {
     if (!audio) return false;
     try {
       audio.volume = 0;
-      if (audio.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) audio.load();
+      audio.load();
       await audio.play();
       setAudioError(false);
       try { window.localStorage.setItem('alankari-music-enabled', 'true'); } catch {}
@@ -139,7 +139,7 @@ export default function Home() {
     if (!audio) return;
     setAudioError(false);
     setAudioReady(false);
-    try { audio.load(); await startMusic(); } catch { setAudioError(true); setMusicOn(false); }
+    try { await startMusic(); } catch { setAudioError(true); setMusicOn(false); }
   };
   const toggleMusic = async () => {
     const audio = audioRef.current;
@@ -214,9 +214,9 @@ export default function Home() {
     </AnimatePresence>
     <motion.div className="page-progress" style={{ scaleX: pageProgress }} />
     <div className="ambient-ornaments" aria-hidden="true"><span className="ambient-orb orb-a" /><span className="ambient-orb orb-b" /><span className="ambient-orb orb-c" /><span className="ambient-line line-a" /><span className="ambient-line line-b" /><span className="ambient-spark spark-a">✳</span><span className="ambient-spark spark-b">✳</span><span className="ambient-spark spark-c">✳</span></div>
-    <audio ref={audioRef} loop preload="none" aria-label="ALANKARI cinematic instrumental soundtrack" onCanPlay={() => { setAudioReady(true); setAudioError(false); }} onPlaying={() => { setMusicOn(true); setAudioError(false); }} onPause={() => setMusicOn(false)} onError={() => { setAudioError(true); setAudioReady(false); setMusicOn(false); }} onEnded={() => setMusicOn(false)}><source src="https://www.scottbuckley.com.au/library/wp-content/uploads/2019/08/sb_sleep_pianoonly.mp3" type="audio/mpeg"/><source src="https://incompetech.com/music/royalty-free/mp3-royaltyfree/Ambiment.mp3" type="audio/mpeg"/></audio>
+    <audio ref={audioRef} loop preload="none" aria-label="ALANKARI cinematic instrumental soundtrack" onCanPlay={() => { setAudioReady(true); setAudioError(false); }} onPlaying={() => { setMusicOn(true); setAudioError(false); }} onPause={() => setMusicOn(false)} onError={() => { setAudioError(true); setAudioReady(false); setMusicOn(false); }} onEnded={() => setMusicOn(false)}><source src="https://upload.wikimedia.org/wikipedia/commons/d/d0/Scott_Buckley_-_Sleep_%28piano-only_mix%29.oga" type="audio/ogg"/><source src="https://www.scottbuckley.com.au/library/wp-content/uploads/2019/08/sb_sleep_pianoonly.mp3" type="audio/mpeg"/></audio>
     <div className="music-control music-player" aria-label="Background music player">
-      <div className="music-player-title"><span className={musicOn ? 'music-bars is-playing' : 'music-bars'}><i/><i/><i/><i/></span><div><strong>ALANKARI — CINEMATIC AMBIENCE</strong><small>{audioError ? 'AUDIO COULD NOT LOAD · RETRY' : musicOn ? 'NOW PLAYING · SCOTT BUCKLEY' : audioReady ? 'READY · SCOTT BUCKLEY' : 'PIANO · AMBIENT STRINGS'}</small></div></div>
+      <div className="music-player-title"><span className={musicOn ? 'music-bars is-playing' : 'music-bars'}><i/><i/><i/><i/></span><div><strong>ALANKARI — CINEMATIC AMBIENCE</strong><small>{audioError ? 'AUDIO COULD NOT LOAD · RETRY' : musicOn ? 'NOW PLAYING · SLEEP — SCOTT BUCKLEY' : audioReady ? 'READY · SLEEP — SCOTT BUCKLEY' : 'PIANO · AMBIENT STRINGS'}</small></div></div>
       <div className="music-player-controls"><button type="button" onClick={toggleMusic} aria-label={musicOn ? 'Pause music' : 'Play music'}>{musicOn ? 'Ⅱ' : '▶'}</button><button type="button" onClick={() => setMusicVolume(musicVolume > 0 ? 0 : .75)} aria-label={musicVolume > 0 ? 'Mute music' : 'Unmute music'}>{musicVolume > 0 ? '◖' : '×'}</button><label className="music-volume"><span>VOL</span><input aria-label="Music volume" type="range" min="0" max="1" step=".01" value={musicVolume} onChange={e => setMusicVolume(Number(e.target.value))}/><b>{Math.round(musicVolume*100)}%</b></label></div>
       {audioError && <button className="music-retry" type="button" onClick={retryMusic}>RETRY AUDIO</button>}
     </div>
