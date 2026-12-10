@@ -70,3 +70,9 @@ body{background:#fff;color:#333}
 .gallery-image:hover:after{border-color:rgba(255,255,255,.7)}
 @media(max-width:700px){.contact-details-grid{grid-template-columns:1fr;gap:25px}.music-toggle{right:14px;bottom:14px;padding:10px 12px;font-size:8px}}
 @media(prefers-reduced-motion:reduce){.music-bars.is-playing i,.hero-stamp,.round-link{animation:none!important}}
+
+.contact-owner{margin-top:24px;font-size:13px;color:#C62C2C;letter-spacing:.04em}
+.contact-detail-list>a{color:inherit;text-decoration:none}
+.contact-detail-list>a:hover strong{color:#C62C2C}
+.contact-detail-list strong{overflow-wrap:anywhere}
+@media(max-width:700px){.contact-detail-list>div,.contact-detail-list>a{align-items:flex-start;flex-direction:column;justify-content:center;gap:8px;padding:16px 0}.contact-detail-list strong{text-align:left}}
