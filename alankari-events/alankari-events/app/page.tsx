@@ -65,7 +65,7 @@ export default function Home() {
   const [activeExperience, setActiveExperience] = useState<{ title: string; copy: string; eyebrow: string; images: string[]; details: string[] } | null>(null);
   const [musicOn, setMusicOn] = useState(false);
   const [musicVolume, setMusicVolume] = useState(0.75);
-  const [musicPanelOpen, setMusicPanelOpen] = useState(true);
+  const [musicPanelOpen, setMusicPanelOpen] = useState(false);
   const [welcomeVisible, setWelcomeVisible] = useState(true);
   const [entrySequence, setEntrySequence] = useState(false);
   const [entryComplete, setEntryComplete] = useState(false);
@@ -215,10 +215,15 @@ export default function Home() {
     <motion.div className="page-progress" style={{ scaleX: pageProgress }} />
     <div className="ambient-ornaments" aria-hidden="true"><span className="ambient-orb orb-a" /><span className="ambient-orb orb-b" /><span className="ambient-orb orb-c" /><span className="ambient-line line-a" /><span className="ambient-line line-b" /><span className="ambient-spark spark-a">✳</span><span className="ambient-spark spark-b">✳</span><span className="ambient-spark spark-c">✳</span></div>
     <audio ref={audioRef} loop preload="none" aria-label="ALANKARI cinematic instrumental soundtrack" onCanPlay={() => { setAudioReady(true); setAudioError(false); }} onPlaying={() => { setMusicOn(true); setAudioError(false); }} onPause={() => setMusicOn(false)} onError={() => { setAudioError(true); setAudioReady(false); setMusicOn(false); }} onEnded={() => setMusicOn(false)}><source src="https://upload.wikimedia.org/wikipedia/commons/d/d0/Scott_Buckley_-_Sleep_%28piano-only_mix%29.oga" type="audio/ogg"/><source src="https://www.scottbuckley.com.au/library/wp-content/uploads/2019/08/sb_sleep_pianoonly.mp3" type="audio/mpeg"/></audio>
-    <div className="music-control music-player" aria-label="Background music player">
-      <div className="music-player-title"><span className={musicOn ? 'music-bars is-playing' : 'music-bars'}><i/><i/><i/><i/></span><div><strong>ALANKARI — CINEMATIC AMBIENCE</strong><small>{audioError ? 'AUDIO COULD NOT LOAD · RETRY' : musicOn ? 'NOW PLAYING · SLEEP — SCOTT BUCKLEY' : audioReady ? 'READY · SLEEP — SCOTT BUCKLEY' : 'PIANO · AMBIENT STRINGS'}</small></div></div>
-      <div className="music-player-controls"><button type="button" onClick={toggleMusic} aria-label={musicOn ? 'Pause music' : 'Play music'}>{musicOn ? 'Ⅱ' : '▶'}</button><button type="button" onClick={() => setMusicVolume(musicVolume > 0 ? 0 : .75)} aria-label={musicVolume > 0 ? 'Mute music' : 'Unmute music'}>{musicVolume > 0 ? '◖' : '×'}</button><label className="music-volume"><span>VOL</span><input aria-label="Music volume" type="range" min="0" max="1" step=".01" value={musicVolume} onChange={e => setMusicVolume(Number(e.target.value))}/><b>{Math.round(musicVolume*100)}%</b></label></div>
-      {audioError && <button className="music-retry" type="button" onClick={retryMusic}>RETRY AUDIO</button>}
+    <div className="music-dock" aria-label="Background music">
+      {musicPanelOpen && <div className="music-control music-player" aria-label="Music controls">
+        <div className="music-player-title"><span className={musicOn ? 'music-bars is-playing' : 'music-bars'}><i/><i/><i/><i/></span><div><strong>ALANKARI AMBIENCE</strong><small>{audioError ? 'AUDIO COULD NOT LOAD' : musicOn ? 'NOW PLAYING · SLEEP' : audioReady ? 'READY TO PLAY' : 'PIANO · AMBIENT STRINGS'}</small></div></div>
+        <div className="music-player-controls"><button type="button" onClick={toggleMusic} aria-label={musicOn ? 'Pause music' : 'Play music'}>{musicOn ? 'Ⅱ' : '▶'}</button><button type="button" onClick={() => setMusicVolume(musicVolume > 0 ? 0 : .75)} aria-label={musicVolume > 0 ? 'Mute music' : 'Unmute music'}>{musicVolume > 0 ? '◖' : '×'}</button><label className="music-volume"><span>VOL</span><input aria-label="Music volume" type="range" min="0" max="1" step=".01" value={musicVolume} onChange={e => setMusicVolume(Number(e.target.value))}/><b>{Math.round(musicVolume*100)}%</b></label></div>
+        {audioError && <button className="music-retry" type="button" onClick={retryMusic}>RETRY AUDIO</button>}
+      </div>}
+      <button className={`music-side-tab ${musicOn ? 'is-playing' : ''}`} type="button" onClick={() => setMusicPanelOpen(!musicPanelOpen)} aria-label={musicPanelOpen ? 'Close music controls' : 'Open music controls'} aria-expanded={musicPanelOpen}>
+        <span className="music-side-icon">{musicOn ? 'Ⅱ' : '♫'}</span><span className="music-side-label">SOUND</span>
+      </button>
     </div>
     <AnimatePresence>
       {welcomeVisible && <motion.div className={`welcome-screen ${entrySequence ? 'is-entering' : ''}`} initial={{opacity:1}} animate={{opacity:1}} exit={{opacity:0}} transition={{duration:.8,ease:[.22,1,.36,1]}}>
