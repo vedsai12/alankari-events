@@ -64,7 +64,7 @@ export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeExperience, setActiveExperience] = useState<{ title: string; copy: string; eyebrow: string; images: string[]; details: string[] } | null>(null);
   const [musicOn, setMusicOn] = useState(false);
-  const [musicVolume, setMusicVolume] = useState(0.78);
+  const [musicVolume, setMusicVolume] = useState(0.75);
   const [musicPanelOpen, setMusicPanelOpen] = useState(true);
   const [welcomeVisible, setWelcomeVisible] = useState(true);
   const [audioError, setAudioError] = useState(false);
@@ -136,7 +136,6 @@ export default function Home() {
         if (audio.volume <= .01) {
           window.clearInterval(fade);
           audio.pause();
-          audio.currentTime = 0;
           audio.volume = musicVolume;
         }
       }, 90);
@@ -148,7 +147,7 @@ export default function Home() {
   };
   useEffect(() => {
     if (audioRef.current) audioRef.current.volume = musicVolume;
-  }, [musicOn, musicVolume]);
+  }, [musicVolume]);
   const closeMenu = () => setMenuOpen(false);
   const categories = ['All', ...Array.from(new Set(gallery.map(item => item.type)))];
   const filteredGallery = gallery.filter(item => galleryFilter === 'All' || item.type === galleryFilter);
