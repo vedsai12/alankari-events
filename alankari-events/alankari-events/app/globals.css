@@ -376,3 +376,14 @@ section:has(.section-kicker):hover .section-kicker{letter-spacing:.2em}
 .music-player-title small{max-width:100%;white-space:normal}
 @media(max-width:600px){.entry-brand-lockup strong{font-size:34px;letter-spacing:.18em}.entry-brand-lockup span{font-size:6px;line-height:1.8;letter-spacing:.14em}.entry-portal{width:70vw;height:70vw}.entry-light-trails i{width:110vw}}
 @media(prefers-reduced-motion:reduce){.welcome-screen.is-entering .welcome-backdrop,.welcome-screen.is-entering .welcome-content,.welcome-screen.is-entering .welcome-top,.welcome-screen.is-entering .welcome-bottom,.entry-light-trails i{animation:none!important}.entry-portal{display:none}.site-entry-complete{animation:none!important}}
+
+/* Compact edge-mounted music dock */
+.music-dock{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:95;display:flex;align-items:center;gap:10px}
+.music-dock .music-control.music-player{position:relative;right:auto;bottom:auto;width:min(310px,calc(100vw - 78px));padding:13px 14px;border-radius:12px 0 0 12px;box-shadow:0 12px 42px rgba(48,42,36,.18);animation:musicDockIn .28s ease both}
+.music-side-tab{width:42px;min-height:112px;padding:12px 0;border:1px solid rgba(168,135,85,.48);border-right:0;border-radius:12px 0 0 12px;background:rgba(251,248,242,.97);color:#302a24;box-shadow:0 8px 28px rgba(48,42,36,.13);backdrop-filter:blur(18px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:11px;cursor:pointer}
+.music-side-icon{font-size:17px;line-height:1;color:#a88755}
+.music-side-label{writing-mode:vertical-rl;transform:rotate(180deg);font:700 8px var(--font-sans);letter-spacing:.22em}
+.music-side-tab.is-playing .music-side-icon{animation:musicSidePulse 1.2s ease-in-out infinite}
+@keyframes musicDockIn{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:translateX(0)}}
+@keyframes musicSidePulse{50%{opacity:.45}}
+@media(max-width:600px){.music-dock .music-control.music-player{width:min(280px,calc(100vw - 68px));padding:10px}.music-side-tab{width:36px;min-height:96px}}
