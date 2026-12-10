@@ -65,7 +65,10 @@ export default function Home() {
   const [activeExperience, setActiveExperience] = useState<{ title: string; copy: string; eyebrow: string; images: string[]; details: string[] } | null>(null);
   const [musicOn, setMusicOn] = useState(false);
   const [musicVolume, setMusicVolume] = useState(0.78);
-  const [musicPanelOpen, setMusicPanelOpen] = useState(false);
+  const [musicPanelOpen, setMusicPanelOpen] = useState(true);
+  const [welcomeVisible, setWelcomeVisible] = useState(true);
+  const [audioError, setAudioError] = useState(false);
+  const [audioReady, setAudioReady] = useState(false);
   const audioRef = useRef<HTMLAudioElement>(null);
   const [galleryFilter, setGalleryFilter] = useState('All');
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
@@ -88,6 +91,7 @@ export default function Home() {
   };
 
   useEffect(() => {
+    try { if (window.sessionStorage.getItem('alankari-entered') === 'true') setWelcomeVisible(false); } catch {}
     try {
       const savedVolume = Number(window.localStorage.getItem('alankari-music-volume'));
       const savedEnabled = window.localStorage.getItem('alankari-music-enabled') === 'true';
@@ -99,6 +103,29 @@ export default function Home() {
     if (audioRef.current) audioRef.current.volume = musicVolume;
     try { window.localStorage.setItem('alankari-music-volume', String(musicVolume)); } catch {}
   }, [musicVolume]);
+  const startMusic = async () => {
+    const audio = audioRef.current;
+    if (!audio) return false;
+    try {
+      audio.volume = 0;
+      await audio.play();
+      setMusicOn(true);
+      setAudioError(false);
+      try { window.localStorage.setItem('alankari-music-enabled', 'true'); } catch {}
+      const fade = window.setInterval(() => {
+        if (!audioRef.current || audioRef.current.paused) { window.clearInterval(fade); return; }
+        const next = Math.min(musicVolume, audio.volume + .025);
+        audio.volume = next;
+        if (next >= musicVolume) window.clearInterval(fade);
+      }, 110);
+      return true;
+    } catch { setMusicOn(false); setAudioError(true); return false; }
+  };
+  const enterExperience = async () => {
+    try { window.sessionStorage.setItem('alankari-entered', 'true'); } catch {}
+    setWelcomeVisible(false);
+    await startMusic();
+  };
   const toggleMusic = async () => {
     const audio = audioRef.current;
     if (!audio) return;
@@ -117,20 +144,7 @@ export default function Home() {
       try { window.localStorage.setItem('alankari-music-enabled', 'false'); } catch {}
       return;
     }
-    try {
-      audio.volume = 0;
-      await audio.play();
-      setMusicOn(true);
-      try { window.localStorage.setItem('alankari-music-enabled', 'true'); } catch {}
-      const fade = window.setInterval(() => {
-        if (!audioRef.current || audioRef.current.paused) { window.clearInterval(fade); return; }
-        const next = Math.min(musicVolume, audio.volume + .025);
-        audio.volume = next;
-        if (next >= musicVolume) window.clearInterval(fade);
-      }, 110);
-    } catch {
-      setMusicOn(false);
-    }
+    await startMusic();
   };
   useEffect(() => {
     if (audioRef.current) audioRef.current.volume = musicVolume;
@@ -186,20 +200,22 @@ export default function Home() {
     </AnimatePresence>
     <motion.div className="page-progress" style={{ scaleX: pageProgress }} />
     <div className="ambient-ornaments" aria-hidden="true"><span className="ambient-orb orb-a" /><span className="ambient-orb orb-b" /><span className="ambient-orb orb-c" /><span className="ambient-line line-a" /><span className="ambient-line line-b" /><span className="ambient-spark spark-a">✳</span><span className="ambient-spark spark-b">✳</span><span className="ambient-spark spark-c">✳</span></div>
-    <audio ref={audioRef} src="https://pixabay.com/music/download/main-title-slow-cinematic-mood-chamber-orchestral-433271/" loop preload="none" aria-label="ALANKARI cinematic instrumental soundtrack" />
-    <div className={`music-control ${musicPanelOpen ? 'is-open' : ''}`}>
-      <button className="music-toggle" onClick={() => { setMusicPanelOpen(v => !v); }} aria-expanded={musicPanelOpen} aria-label="Open sound settings">
-        <span className={musicOn ? 'music-bars is-playing' : 'music-bars'}><i /><i /><i /><i /></span>
-        <span>{musicOn ? 'SOUND ON' : 'SOUND OFF'}</span>
-        <span className="music-chevron">{musicPanelOpen ? '−' : '+'}</span>
-      </button>
-      {musicPanelOpen && <div className="music-panel">
-        <div className="music-panel-head"><span>AMBIENT SOUNDTRACK</span><b>{Math.round(musicVolume*100)}%</b></div>
-        <input aria-label="Music volume" type="range" min="0" max="1" step=".01" value={musicVolume} onChange={e => setMusicVolume(Number(e.target.value))} />
-        <div className="music-panel-actions"><button type="button" onClick={toggleMusic}>{musicOn ? 'PAUSE MUSIC' : 'PLAY MUSIC'}</button><button type="button" onClick={() => setMusicVolume(musicVolume > 0 ? 0 : .78)}>{musicVolume > 0 ? 'MUTE' : 'UNMUTE'}</button></div>
-        <small>Slow Cinematic Mood · Sonican · Pixabay</small>
-      </div>}
+    <audio ref={audioRef} src="https://pixabay.com/music/download/main-title-slow-cinematic-mood-chamber-orchestral-433271/" loop preload="auto" aria-label="ALANKARI cinematic instrumental soundtrack" onCanPlay={() => setAudioReady(true)} onError={() => { setAudioError(true); setAudioReady(false); setMusicOn(false); }} onEnded={() => setMusicOn(false)} />
+    <div className="music-control music-player" aria-label="Background music player">
+      <div className="music-player-title"><span className={musicOn ? 'music-bars is-playing' : 'music-bars'}><i/><i/><i/><i/></span><div><strong>ALANKARI — CINEMATIC AMBIENCE</strong><small>{audioError ? 'Audio unavailable · Try again' : musicOn ? 'NOW PLAYING · SONICAN' : audioReady ? 'READY TO PLAY · SONICAN' : 'PIANO · CHAMBER ORCHESTRAL'}</small></div></div>
+      <div className="music-player-controls"><button type="button" onClick={toggleMusic} aria-label={musicOn ? 'Pause music' : 'Play music'}>{musicOn ? 'Ⅱ' : '▶'}</button><button type="button" onClick={() => setMusicVolume(musicVolume > 0 ? 0 : .75)} aria-label={musicVolume > 0 ? 'Mute music' : 'Unmute music'}>{musicVolume > 0 ? '◖' : '×'}</button><label className="music-volume"><span>VOL</span><input aria-label="Music volume" type="range" min="0" max="1" step=".01" value={musicVolume} onChange={e => setMusicVolume(Number(e.target.value))}/><b>{Math.round(musicVolume*100)}%</b></label></div>
+      {audioError && <button className="music-retry" type="button" onClick={() => { setAudioError(false); void startMusic(); }}>RETRY AUDIO</button>}
     </div>
+    <AnimatePresence>
+      {welcomeVisible && <motion.div className="welcome-screen" initial={{opacity:1}} animate={{opacity:1}} exit={{opacity:0,scale:1.025}} transition={{duration:1.05,ease:[.22,1,.36,1]}}>
+        <div className="welcome-backdrop"><Image src={gallery[0].src} alt="Luxury floral wedding stage" fill priority unoptimized sizes="100vw"/></div>
+        <div className="welcome-shade"/>
+        <div className="welcome-particles" aria-hidden="true"><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/></div>
+        <div className="welcome-top"><span>EVENT DESIGN · PLANNING · PRODUCTION</span><span>HYDERABAD · INDIA / INTERNATIONAL ENQUIRIES</span></div>
+        <div className="welcome-content"><motion.span className="welcome-brand" initial={{opacity:0,y:24,letterSpacing:'.5em'}} animate={{opacity:1,y:0,letterSpacing:'.24em'}} transition={{duration:1.2,delay:.2}}>ALANKARI <i>EVENTS</i></motion.span><motion.div className="welcome-rule" initial={{scaleX:0}} animate={{scaleX:1}} transition={{duration:1,delay:.55}}/><motion.p className="welcome-kicker" initial={{opacity:0,y:15}} animate={{opacity:1,y:0}} transition={{delay:.65,duration:.8}}>A WORLD OF THOUGHTFULLY DESIGNED CELEBRATIONS</motion.p><motion.h1 initial={{opacity:0,y:45,filter:'blur(10px)'}} animate={{opacity:1,y:0,filter:'blur(0px)'}} transition={{duration:1.2,delay:.8,ease:[.22,1,.36,1]}}>WHERE EVERY CELEBRATION<br/><em>BECOMES A MASTERPIECE.</em></motion.h1><motion.p className="welcome-subtitle" initial={{opacity:0,y:20}} animate={{opacity:1,y:0}} transition={{duration:.9,delay:1.1}}>Discover extraordinary celebrations, thoughtfully designed to create unforgettable memories.</motion.p><motion.button className="welcome-enter" onClick={enterExperience} initial={{opacity:0,y:20}} animate={{opacity:1,y:0}} transition={{duration:.8,delay:1.35}}><span>ENTER THE EXPERIENCE</span><ArrowUpRight size={18}/></motion.button><motion.span className="welcome-explore" initial={{opacity:0}} animate={{opacity:1}} transition={{delay:1.8,duration:1}}>EXPLORE ALANKARI <span>↓</span></motion.span></div>
+        <div className="welcome-bottom"><span>DESIGNED TO BE REMEMBERED</span><span>SCROLL IS NOT REQUIRED · ENTER WITH ONE CLICK</span></div>
+      </motion.div>}
+    </AnimatePresence>
     <div className="topline"><span>EVENT DESIGN · PLANNING · PRODUCTION</span><span>HYDERABAD · INDIA / INTERNATIONAL ENQUIRIES</span></div>
     <header className="nav-wrap">
       <a className="wordmark" href="#home" aria-label="Alankari Events home"><span className="wordmark-symbol">A<span>.</span></span><span>ALANKARI <i>EVENTS</i></span></a>
