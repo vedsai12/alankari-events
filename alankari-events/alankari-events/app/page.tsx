@@ -52,6 +52,8 @@ function Cursor() {
 
 export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [musicOn, setMusicOn] = useState(false);
+  const audioNodes = useRef<{ ctx: AudioContext; oscillators: OscillatorNode[]; gain: GainNode } | null>(null);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [formSent, setFormSent] = useState(false);
   const [form, setForm] = useState({ name: '', phone: '', event: 'Wedding', date: '', guests: '', location: '', notes: '' });
@@ -80,9 +82,51 @@ export default function Home() {
     setFormSent(true);
   };
 
+  const toggleMusic = async () => {
+    if (musicOn) {
+      if (audioNodes.current) {
+        const { ctx, oscillators, gain } = audioNodes.current;
+        gain.gain.setTargetAtTime(0, ctx.currentTime, 0.7);
+        window.setTimeout(() => { oscillators.forEach(o => { try { o.stop(); } catch {} }); ctx.close(); }, 2400);
+        audioNodes.current = null;
+      }
+      setMusicOn(false);
+      return;
+    }
+    const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx: AudioContext = new AudioCtx();
+    await ctx.resume();
+    const master = ctx.createGain();
+    master.gain.value = 0;
+    master.connect(ctx.destination);
+    master.gain.setTargetAtTime(0.035, ctx.currentTime, 1.2);
+    const oscillators: OscillatorNode[] = [];
+    [174.61, 220, 261.63, 329.63].forEach((frequency, index) => {
+      const oscillator = ctx.createOscillator();
+      const voice = ctx.createGain();
+      oscillator.type = index === 0 ? 'sine' : 'triangle';
+      oscillator.frequency.value = frequency;
+      voice.gain.value = index === 0 ? 0.30 : 0.10;
+      oscillator.connect(voice); voice.connect(master); oscillator.start();
+      oscillators.push(oscillator);
+    });
+    audioNodes.current = { ctx, oscillators, gain: master };
+    setMusicOn(true);
+  };
+  useEffect(() => () => {
+    if (audioNodes.current) {
+      audioNodes.current.oscillators.forEach(o => { try { o.stop(); } catch {} });
+      audioNodes.current.ctx.close();
+    }
+  }, []);
   const closeMenu = () => setMenuOpen(false);
   return <main>
     <Cursor />
+    <button className="music-toggle" onClick={toggleMusic} aria-pressed={musicOn}>
+      <span className={musicOn ? 'music-bars is-playing' : 'music-bars'}><i /><i /><i /><i /></span>
+      {musicOn ? 'SOUND ON' : 'SOUND OFF'}
+    </button>
     <div className="topline"><span>EVENT DESIGN · PLANNING · PRODUCTION</span><span>HYDERABAD · INDIA</span></div>
     <header className="nav-wrap">
       <a className="wordmark" href="#home" aria-label="Alankari Events home"><span className="wordmark-symbol">A<span>.</span></span><span>ALANKARI <i>EVENTS</i></span></a>
@@ -154,6 +198,18 @@ export default function Home() {
       </form></Reveal></div>
     </section>
 
+    <section className="contact-details section-pad" aria-label="Contact information">
+      <div className="section-kicker"><span>07 — FIND US / REACH US</span><span>WE WOULD LOVE TO HEAR FROM YOU</span></div>
+      <div className="contact-details-grid">
+        <div><span className="eyebrow">ALANKARI EVENTS</span><h2>Every great celebration<br /><em>starts with a conversation.</em></h2></div>
+        <div className="contact-detail-list">
+          <a href="#contact"><span>ENQUIRIES</span><strong>Use the event enquiry form</strong><ArrowUpRight /></a>
+          <div><span>LOCATION</span><strong>Hyderabad, Telangana, India</strong></div>
+          <div><span>PHONE / WHATSAPP</span><strong>{process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || 'Contact number to be added'}</strong></div>
+          <div><span>EMAIL</span><strong>{process.env.NEXT_PUBLIC_CONTACT_EMAIL || 'Email address to be added'}</strong></div>
+        </div>
+      </div>
+    </section>
     <footer className="footer">
       <div className="footer-top"><a className="wordmark footer-mark" href="#home"><span className="wordmark-symbol">A<span>.</span></span><span>ALANKARI <i>EVENTS</i></span></a><span>MADE WITH INTENTION. REMEMBERED FOREVER.</span><a href="#home" className="back-top">BACK TO TOP <ArrowUpRight size={15} /></a></div>
       <div className="footer-bottom"><span>© {new Date().getFullYear()} ALANKARI EVENTS</span><span>HYDERABAD · INDIA</span><span>EVENT DESIGN / PLANNING / PRODUCTION</span></div>
