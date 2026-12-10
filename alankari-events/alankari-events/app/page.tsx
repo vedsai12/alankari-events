@@ -41,12 +41,14 @@ function Cursor() {
     let x = 0, y = 0, rx = 0, ry = 0, frame = 0;
     const move = (e: MouseEvent) => { x = e.clientX; y = e.clientY; if (dot.current) dot.current.style.transform = `translate3d(${x}px, ${y}px, 0)`; };
     const tick = () => { rx += (x - rx) * .14; ry += (y - ry) * .14; if (ring.current) ring.current.style.transform = `translate3d(${rx}px, ${ry}px, 0)`; frame = requestAnimationFrame(tick); };
-    const enter = (e: Event) => ring.current?.classList.add('is-hovering');
+    const enter = () => ring.current?.classList.add('is-hovering');
     const leave = () => ring.current?.classList.remove('is-hovering');
-    window.addEventListener('mousemove', move); frame = requestAnimationFrame(tick);
-    const targets = document.querySelectorAll('a, button, input, textarea, select');
+    const down = () => ring.current?.classList.add('is-pressed');
+    const up = () => ring.current?.classList.remove('is-pressed');
+    window.addEventListener('mousemove', move); window.addEventListener('mousedown', down); window.addEventListener('mouseup', up); frame = requestAnimationFrame(tick);
+    const targets = document.querySelectorAll('a, button, input, textarea, select, .gallery-image');
     targets.forEach(el => { el.addEventListener('mouseenter', enter); el.addEventListener('mouseleave', leave); });
-    return () => { window.removeEventListener('mousemove', move); cancelAnimationFrame(frame); targets.forEach(el => { el.removeEventListener('mouseenter', enter); el.removeEventListener('mouseleave', leave); }); };
+    return () => { window.removeEventListener('mousemove', move); window.removeEventListener('mousedown', down); window.removeEventListener('mouseup', up); cancelAnimationFrame(frame); targets.forEach(el => { el.removeEventListener('mouseenter', enter); el.removeEventListener('mouseleave', leave); }); };
   }, []);
   return <><div className="cursor-dot" ref={dot} /><div className="cursor-ring" ref={ring} /></>;
 }
@@ -54,7 +56,8 @@ function Cursor() {
 export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [musicOn, setMusicOn] = useState(false);
-  const audioNodes = useRef<{ ctx: AudioContext; oscillators: OscillatorNode[]; gain: GainNode } | null>(null);
+  const audioNodes = useRef<{ ctx: AudioContext; oscillators: OscillatorNode[]; gain: GainNode; timer: number | null } | null>(null);
+  const { scrollYProgress: pageProgress } = useScroll();
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [formSent, setFormSent] = useState(false);
   const [form, setForm] = useState({ name: '', phone: '', event: 'Wedding', date: '', guests: '', location: '', notes: '' });
@@ -86,37 +89,37 @@ export default function Home() {
   const toggleMusic = async () => {
     if (musicOn) {
       if (audioNodes.current) {
-        const { ctx, oscillators, gain } = audioNodes.current;
-        gain.gain.setTargetAtTime(0, ctx.currentTime, 0.7);
-        window.setTimeout(() => { oscillators.forEach(o => { try { o.stop(); } catch {} }); ctx.close(); }, 2400);
+        const { ctx, oscillators, gain, timer } = audioNodes.current;
+        gain.gain.setTargetAtTime(0, ctx.currentTime, 1.1);
+        if (timer) window.clearInterval(timer);
+        window.setTimeout(() => { oscillators.forEach(o => { try { o.stop(); } catch {} }); ctx.close(); }, 3200);
         audioNodes.current = null;
       }
-      setMusicOn(false);
-      return;
+      setMusicOn(false); return;
     }
     const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
     if (!AudioCtx) return;
-    const ctx: AudioContext = new AudioCtx();
-    await ctx.resume();
-    const master = ctx.createGain();
-    master.gain.value = 0;
-    master.connect(ctx.destination);
-    master.gain.setTargetAtTime(0.035, ctx.currentTime, 1.2);
+    const ctx: AudioContext = new AudioCtx(); await ctx.resume();
+    const master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
+    master.gain.setTargetAtTime(0.045, ctx.currentTime, 2.2);
     const oscillators: OscillatorNode[] = [];
-    [174.61, 220, 261.63, 329.63].forEach((frequency, index) => {
-      const oscillator = ctx.createOscillator();
-      const voice = ctx.createGain();
-      oscillator.type = index === 0 ? 'sine' : 'triangle';
-      oscillator.frequency.value = frequency;
-      voice.gain.value = index === 0 ? 0.30 : 0.10;
-      oscillator.connect(voice); voice.connect(master); oscillator.start();
-      oscillators.push(oscillator);
-    });
-    audioNodes.current = { ctx, oscillators, gain: master };
-    setMusicOn(true);
+    const melody = [523.25,659.25,587.33,392,440,523.25,493.88,392,349.23,440,523.25,659.25,587.33,440,392,349.23];
+    let noteIndex = 0;
+    const playNote = () => {
+      const osc = ctx.createOscillator(), envelope = ctx.createGain();
+      osc.type = 'sine'; osc.frequency.setValueAtTime(melody[noteIndex % melody.length],ctx.currentTime);
+      envelope.gain.setValueAtTime(0.0001,ctx.currentTime);
+      envelope.gain.exponentialRampToValueAtTime(0.12,ctx.currentTime+0.09);
+      envelope.gain.exponentialRampToValueAtTime(0.0001,ctx.currentTime+1.75);
+      osc.connect(envelope); envelope.connect(master); osc.start(); osc.stop(ctx.currentTime+1.9);
+      oscillators.push(osc); noteIndex++;
+    };
+    playNote(); const timer=window.setInterval(playNote,1250);
+    audioNodes.current={ctx,oscillators,gain:master,timer}; setMusicOn(true);
   };
   useEffect(() => () => {
     if (audioNodes.current) {
+      if (audioNodes.current.timer) window.clearInterval(audioNodes.current.timer);
       audioNodes.current.oscillators.forEach(o => { try { o.stop(); } catch {} });
       audioNodes.current.ctx.close();
     }
@@ -124,6 +127,8 @@ export default function Home() {
   const closeMenu = () => setMenuOpen(false);
   return <main>
     <Cursor />
+    <motion.div className="page-progress" style={{ scaleX: pageProgress }} />
+    <div className="ambient-ornaments" aria-hidden="true"><span className="ambient-orb orb-a" /><span className="ambient-orb orb-b" /><span className="ambient-orb orb-c" /><span className="ambient-line line-a" /><span className="ambient-line line-b" /><span className="ambient-spark spark-a">✳</span><span className="ambient-spark spark-b">✳</span><span className="ambient-spark spark-c">✳</span></div>
     <button className="music-toggle" onClick={toggleMusic} aria-pressed={musicOn}>
       <span className={musicOn ? 'music-bars is-playing' : 'music-bars'}><i /><i /><i /><i /></span>
       {musicOn ? 'SOUND ON' : 'SOUND OFF'}
