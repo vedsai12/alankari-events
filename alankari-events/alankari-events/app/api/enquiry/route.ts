@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import nodemailer from 'nodemailer';
 
-const recipient = 'SAITEJA200000000@GMAIL.COM';
+const recipients = ['SAITEJA200000000@GMAIL.COM', 'pendotavedsai9@gmail.com'];
 
 export async function POST(request: NextRequest) {
   try {
@@ -51,7 +51,7 @@ export async function POST(request: NextRequest) {
 
     await transporter.sendMail({
       from: { name: 'ALANKARI EVENTS Website', address: sender },
-      to: recipient,
+      to: recipients,
       subject: `New event enquiry — ${name} (${event})`,
       text: rows.map(([label, value]) => `${label}: ${value}`).join('\\n'),
       html: `<div style="font-family:Arial,sans-serif;color:#302a24;max-width:640px;margin:auto"><h2 style="color:#a88755">New ALANKARI EVENTS enquiry</h2><p>A visitor submitted the website enquiry form.</p><table style="width:100%;border-collapse:collapse">${html}</table></div>`,
