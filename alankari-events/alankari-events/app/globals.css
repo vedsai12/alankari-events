@@ -300,3 +300,5 @@ section:has(.section-kicker):hover .section-kicker{letter-spacing:.2em}
 .page-progress{transform-origin:left;will-change:transform}
 @media(max-width:700px){.music-control{right:13px;bottom:14px}.music-toggle{padding:12px 15px!important}.music-panel{width:min(290px,calc(100vw - 26px))}}
 @media(prefers-reduced-motion:reduce){.hero-photo img,.gallery-item,.service-row .service-thumb,.music-panel{animation:none!important;transition:none!important}}
+
+.music-control .music-toggle{position:relative!important;right:auto!important;bottom:auto!important;}
