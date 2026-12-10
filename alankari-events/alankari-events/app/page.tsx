@@ -64,9 +64,11 @@ export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeExperience, setActiveExperience] = useState<{ title: string; copy: string; eyebrow: string; images: string[]; details: string[] } | null>(null);
   const [musicOn, setMusicOn] = useState(false);
+  const [musicVolume, setMusicVolume] = useState(0.78);
+  const [musicPanelOpen, setMusicPanelOpen] = useState(false);
+  const audioRef = useRef<HTMLAudioElement>(null);
   const [galleryFilter, setGalleryFilter] = useState('All');
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
-  const audioNodes = useRef<{ ctx: AudioContext; oscillators: OscillatorNode[]; gain: GainNode; timer: number | null } | null>(null);
   const { scrollYProgress: pageProgress } = useScroll();
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [formSent, setFormSent] = useState(false);
@@ -85,44 +87,55 @@ export default function Home() {
     setFormSent(true);
   };
 
-  const toggleMusic = async () => {
-    if (musicOn) {
-      if (audioNodes.current) {
-        const { ctx, oscillators, gain, timer } = audioNodes.current;
-        gain.gain.setTargetAtTime(0, ctx.currentTime, 1.1);
-        if (timer) window.clearInterval(timer);
-        window.setTimeout(() => { oscillators.forEach(o => { try { o.stop(); } catch {} }); ctx.close(); }, 3200);
-        audioNodes.current = null;
-      }
-      setMusicOn(false); return;
-    }
-    const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx: AudioContext = new AudioCtx(); await ctx.resume();
-    const master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
-    master.gain.setTargetAtTime(0.045, ctx.currentTime, 2.2);
-    const oscillators: OscillatorNode[] = [];
-    const melody = [523.25,659.25,587.33,392,440,523.25,493.88,392,349.23,440,523.25,659.25,587.33,440,392,349.23];
-    let noteIndex = 0;
-    const playNote = () => {
-      const osc = ctx.createOscillator(), envelope = ctx.createGain();
-      osc.type = 'sine'; osc.frequency.setValueAtTime(melody[noteIndex % melody.length],ctx.currentTime);
-      envelope.gain.setValueAtTime(0.0001,ctx.currentTime);
-      envelope.gain.exponentialRampToValueAtTime(0.12,ctx.currentTime+0.09);
-      envelope.gain.exponentialRampToValueAtTime(0.0001,ctx.currentTime+1.75);
-      osc.connect(envelope); envelope.connect(master); osc.start(); osc.stop(ctx.currentTime+1.9);
-      oscillators.push(osc); noteIndex++;
-    };
-    playNote(); const timer=window.setInterval(playNote,1250);
-    audioNodes.current={ctx,oscillators,gain:master,timer}; setMusicOn(true);
-  };
-  useEffect(() => () => {
-    if (audioNodes.current) {
-      if (audioNodes.current.timer) window.clearInterval(audioNodes.current.timer);
-      audioNodes.current.oscillators.forEach(o => { try { o.stop(); } catch {} });
-      audioNodes.current.ctx.close();
-    }
+  useEffect(() => {
+    try {
+      const savedVolume = Number(window.localStorage.getItem('alankari-music-volume'));
+      const savedEnabled = window.localStorage.getItem('alankari-music-enabled') === 'true';
+      if (Number.isFinite(savedVolume) && savedVolume >= 0 && savedVolume <= 1) setMusicVolume(savedVolume);
+      if (savedEnabled) setMusicOn(false);
+    } catch {}
   }, []);
+  useEffect(() => {
+    if (audioRef.current) audioRef.current.volume = musicVolume;
+    try { window.localStorage.setItem('alankari-music-volume', String(musicVolume)); } catch {}
+  }, [musicVolume]);
+  const toggleMusic = async () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (musicOn) {
+      const startVolume = audio.volume;
+      const fade = window.setInterval(() => {
+        if (!audioRef.current) { window.clearInterval(fade); return; }
+        audio.volume = Math.max(0, audio.volume - .06);
+        if (audio.volume <= .01) {
+          window.clearInterval(fade);
+          audio.pause();
+          audio.currentTime = 0;
+          audio.volume = musicVolume;
+        }
+      }, 90);
+      setMusicOn(false);
+      try { window.localStorage.setItem('alankari-music-enabled', 'false'); } catch {}
+      return;
+    }
+    try {
+      audio.volume = 0;
+      await audio.play();
+      setMusicOn(true);
+      try { window.localStorage.setItem('alankari-music-enabled', 'true'); } catch {}
+      const fade = window.setInterval(() => {
+        if (!audioRef.current || audioRef.current.paused) { window.clearInterval(fade); return; }
+        const next = Math.min(musicVolume, audio.volume + .025);
+        audio.volume = next;
+        if (next >= musicVolume) window.clearInterval(fade);
+      }, 110);
+    } catch {
+      setMusicOn(false);
+    }
+  };
+  useEffect(() => {
+    if (audioRef.current) audioRef.current.volume = musicVolume;
+  }, [musicOn, musicVolume]);
   const closeMenu = () => setMenuOpen(false);
   const categories = ['All', ...Array.from(new Set(gallery.map(item => item.type)))];
   const filteredGallery = gallery.filter(item => galleryFilter === 'All' || item.type === galleryFilter);
@@ -174,10 +187,20 @@ export default function Home() {
     </AnimatePresence>
     <motion.div className="page-progress" style={{ scaleX: pageProgress }} />
     <div className="ambient-ornaments" aria-hidden="true"><span className="ambient-orb orb-a" /><span className="ambient-orb orb-b" /><span className="ambient-orb orb-c" /><span className="ambient-line line-a" /><span className="ambient-line line-b" /><span className="ambient-spark spark-a">✳</span><span className="ambient-spark spark-b">✳</span><span className="ambient-spark spark-c">✳</span></div>
-    <button className="music-toggle" onClick={toggleMusic} aria-pressed={musicOn}>
-      <span className={musicOn ? 'music-bars is-playing' : 'music-bars'}><i /><i /><i /><i /></span>
-      {musicOn ? 'SOUND ON' : 'SOUND OFF'}
-    </button>
+    <audio ref={audioRef} src="https://pixabay.com/music/download/main-title-slow-cinematic-mood-chamber-orchestral-433271/" loop preload="none" aria-label="ALANKARI cinematic instrumental soundtrack" />
+    <div className={`music-control ${musicPanelOpen ? 'is-open' : ''}`}>
+      <button className="music-toggle" onClick={() => { setMusicPanelOpen(v => !v); }} aria-expanded={musicPanelOpen} aria-label="Open sound settings">
+        <span className={musicOn ? 'music-bars is-playing' : 'music-bars'}><i /><i /><i /><i /></span>
+        <span>{musicOn ? 'SOUND ON' : 'SOUND OFF'}</span>
+        <span className="music-chevron">{musicPanelOpen ? '−' : '+'}</span>
+      </button>
+      {musicPanelOpen && <div className="music-panel">
+        <div className="music-panel-head"><span>AMBIENT SOUNDTRACK</span><b>{Math.round(musicVolume*100)}%</b></div>
+        <input aria-label="Music volume" type="range" min="0" max="1" step=".01" value={musicVolume} onChange={e => setMusicVolume(Number(e.target.value))} />
+        <div className="music-panel-actions"><button type="button" onClick={toggleMusic}>{musicOn ? 'PAUSE MUSIC' : 'PLAY MUSIC'}</button><button type="button" onClick={() => setMusicVolume(musicVolume > 0 ? 0 : .78)}>{musicVolume > 0 ? 'MUTE' : 'UNMUTE'}</button></div>
+        <small>Slow Cinematic Mood · Sonican · Pixabay</small>
+      </div>}
+    </div>
     <div className="topline"><span>EVENT DESIGN · PLANNING · PRODUCTION</span><span>HYDERABAD · INDIA / INTERNATIONAL ENQUIRIES</span></div>
     <header className="nav-wrap">
       <a className="wordmark" href="#home" aria-label="Alankari Events home"><span className="wordmark-symbol">A<span>.</span></span><span>ALANKARI <i>EVENTS</i></span></a>
